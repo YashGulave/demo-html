@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Swachh Gaav — Awareness & Action</title>
+    <meta name="description" content="Awareness and reporting site for village cleanliness. Guide to waste segregation and a simple reporting form.">
+    <style>
+        :root{
+            --accent:#2f9e44; /* green */
+            --accent-dark:#23793a;
+            --muted:#6b6b6b;
+            --bg:#fbfbf8;
+            --card:#ffffff;
+            --maxw:1100px;
+            --radius:12px;
+            --glass: rgba(255,255,255,0.7);
+            font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+        }
+        *{box-sizing:border-box}
+        body{margin:0;background:linear-gradient(180deg,#f8fff4 0%, #fbfbf8 100%);color:#0b1320;}
+        .wrap{max-width:var(--maxw);margin:28px auto;padding:20px}
+
+        /* --- Header Layout (Adjusted) --- */
+        header{
+            display:flex;
+            align-items:center;
+            gap: 15px; 
+        }
+        .logo{
+            display:flex;
+            align-items:center;
+            gap:12px;
+        }
+        .brand{font-weight:700;font-size:20px}
+        
+        /* --- Compact Language Selector (Fixed) --- */
+        #lang-switcher {
+            padding: 6px 10px; 
+            font-size: 14px; 
+            border-radius: 8px; 
+            border: 1px solid #e6e6e6;
+            background-color: white;
+            font-weight: 500;
+            color: var(--muted);
+            cursor: pointer;
+            width: 150px; /* Fixed width for better alignment */
+        }
+
+        /* --- Navigation Group Alignment --- */
+        nav{
+            margin-left:auto; 
+            display: flex; 
+            align-items: center; 
+            gap: 16px; 
+        }
+        nav a{
+            text-decoration:none;
+            color:var(--muted);
+            font-weight:600;
+        }
+        nav a.cta{
+            background:var(--accent);
+            color:white;
+            padding:8px 12px;
+            border-radius:10px;
+            border:none;
+            cursor:pointer;
+        }
+        /* End Header/Nav Fixes */
+
+        .hero{display:grid;grid-template-columns:1fr 420px;gap:28px;align-items:center;margin-top:18px}
+        .hero-card{background:var(--card);border-radius:var(--radius);padding:26px;box-shadow:0 8px 20px rgba(16,24,40,0.06)}
+        .hero h1{margin:0;font-size:34px;color:var(--accent-dark)}
+        .hero p{margin:10px 0 20px;color:var(--muted)}
+        .btn{display:inline-block;background:var(--accent);color:white;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700;border:none;cursor:pointer}
+
+        .stats{display:flex;gap:12px;margin-top:12px}
+        .stat{background:linear-gradient(180deg,rgba(47,158,68,0.06),rgba(47,158,68,0.02));padding:10px;border-radius:10px;color:var(--accent-dark);font-weight:700}
+
+        /* Guide section */
+        .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+        .card{background:var(--card);border-radius:12px;padding:18px;box-shadow:0 6px 18px rgba(16,24,40,0.04)}
+        .card h3{margin-top:0}
+        .icon{width:56px;height:56px;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;background:var(--glass);margin-bottom:8px}
+        ul{padding-left:18px}
+
+        /* Report form */
+        .report{display:grid;grid-template-columns:1fr 360px;gap:18px}
+        form label{display:block;font-weight:600;margin-top:10px}
+        input[type=text], textarea, select{width:100%;padding:10px;border-radius:8px;border:1px solid #e6e6e6;margin-top:6px}
+        input[type=file]{margin-top:8px}
+        .preview{border-radius:10px;overflow:hidden;background:#f6f6f8;padding:8px;min-height:160px;display:flex;align-items:center;justify-content:center}
+        .preview img{max-width:100%;max-height:240px;display:block}
+        
+        /* Microphone button styles */
+        .mic-btn {
+            background: #e76f51; /* Orange/Red */
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .mic-btn.recording {
+            background: #c0392b; /* Darker red when recording */
+            animation: pulse 1s infinite alternate;
+        }
+        @keyframes pulse {
+            from { opacity: 1; }
+            to { opacity: 0.7; }
+        }
+
+
+        footer{margin-top:32px;padding:18px;border-radius:12px;background:linear-gradient(180deg,#fff,#fbfbfb);display:flex;justify-content:space-between;align-items:center}
+
+        /* Responsive */
+        @media (max-width:900px){
+            .hero{grid-template-columns:1fr}
+            .grid{grid-template-columns:1fr}
+            .report{grid-template-columns:1fr}
+            nav{display:none} 
+            header{gap:12px}
+            #lang-switcher {margin-left: auto; width: auto;}
+        }
+
+        /* small touches */
+        .pill{display:inline-block;padding:6px 10px;border-radius:999px;background:rgba(47,158,68,0.08);color:var(--accent-dark);font-weight:700}
+        .muted{color:var(--muted)}
+        .center{text-align:center}
+
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <div class="logo">
+                <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                    <rect width="64" height="64" rx="12" fill="#eaf6ec"/>
+                    <path d="M20 40c4-4 8-6 12-6s8 2 12 6" stroke="#2f9e44" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M18 28c4-6 10-10 16-10s12 4 16 10" stroke="#23793a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="32" cy="18" r="3" fill="#2f9e44" />
+                </svg>
+                <div>
+                    <div class="brand" data-i18n="brand-name">Swachh Gaav</div>
+                    <div class="muted" style="font-size:12px" data-i18n="brand-slogan-small">Clean Village • Healthy Future</div>
+                </div>
+            </div>
+
+            <select id="lang-switcher">
+                <option value="en">English</option>
+                <option value="mr">मराठी (Marathi)</option>
+            </select>
+            
+            <nav>
+                <a href="#guide" data-i18n="nav-guide">Guide</a>
+                <a href="#report" data-i18n="nav-report">Report</a>
+                <a href="#contact" class="cta" data-i18n="nav-cta">Join Us</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <div class="hero-card">
+                <h1 data-i18n="hero-title">स्वच्छ गाव,स्वस्थ गाव</h1>
+                <p data-i18n="hero-text">We visited a village to spread awareness about proper waste segregation and cleaning. This site helps villagers report garbage spots, learn segregation and get the community involved.</p>
+                <a class="btn" href="#report" data-i18n="report-btn">Report a Garbage Spot</a>
+                <div class="stats">
+                    <div class="stat" data-i18n="stat-volunteers">8 Volunteers</div>
+                    <div class="stat" data-i18n="stat-drives">1 Clean Drive</div>
+                    <div class="stat" data-i18n="stat-posters">50+ Posters</div>
+                </div>
+
+                <hr style="margin:18px 0;border:none;border-top:1px dashed #eee">
+                <p class="muted" data-i18n="tip-segregation">Tip: Place two separate dustbins — <strong>Green</strong> for wet (compostable) waste and <strong>Blue</strong> for dry (recyclable) waste.</p>
+            </div>
+
+            <aside>
+                <div class="card center">
+                    <div style="font-size:14px;margin-bottom:8px" data-i18n="poster-title"><strong>Poster</strong></div>
+                    <div style="position:relative; display:inline-block; width:400px; height:300px; border-radius:8px; overflow:hidden;">
+                        <img src="clean1.png" alt="Poster" style="width:100%; height:100%; object-fit:cover; border-radius:8px;"/>
+                        <div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); font-size:12px; color:#6b6b6b; font-family:Arial; text-align:center;" data-i18n="poster-tip">Use green bin for wet waste • Blue for dry waste</div>
+                    </div>
+                    <p style="margin-top:12px;font-size:14px" data-i18n="poster-download-text">Download and print this poster for your notice board.</p>
+                    <p><a href="#" onclick="downloadPoster();return false;" class="btn" data-i18n="poster-download-btn">Download Poster</a></p>
+                </div>
+            </aside>
+        </section>
+
+        <section id="guide">
+            <h2 style="margin-top:28px" data-i18n="guide-heading">Waste Segregation Guide</h2>
+            <p class="muted" data-i18n="guide-subtitle">Simple rules to follow at home and in public places.</p>
+
+            <div class="grid" style="margin-top:14px">
+                <div class="card">
+                    <div class="icon">🟢</div>
+                    <h3 data-i18n="wet-heading">Green Bin — Wet Waste</h3>
+                    <p class="muted" data-i18n="wet-desc">Kitchen scraps, vegetable peels, fruit waste, tea leaves, garden trimmings.</p>
+                    <ul>
+                        <li data-i18n="wet-li1">Collect in a compost bin or pit.</li>
+                        <li data-i18n="wet-li2">Use compost in gardens — natural fertilizer.</li>
+                        <li data-i18n="wet-li3">Do not mix plastics or glass.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="icon">🔵</div>
+                    <h3 data-i18n="dry-heading">Blue Bin — Dry Waste</h3>
+                    <p class="muted" data-i18n="dry-desc">Plastic, paper, cardboard, glass, metal cans.</p>
+                    <ul>
+                        <li data-i18n="dry-li1">Clean and dry before putting in bin.</li>
+                        <li data-i18n="dry-li2">Separate recyclables to be taken to collection centers.</li>
+                        <li data-i18n="dry-li3">Set a weekly collection routine if possible.</li>
+                    </ul>
+                </div>
+
+                <div class="card">
+                    <div class="icon">❌</div>
+                    <h3 data-i18n="haz-heading">Hazardous / Special Waste</h3>
+                    <p class="muted" data-i18n="haz-desc">Batteries, chemicals, medicines, broken glass, syringes.</p>
+                    <ul>
+                        <li data-i18n="haz-li1">Do not throw in regular bins.</li>
+                        <li data-i18n="haz-li2">Store separately and hand over to proper collection centers/health centers.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <section id="report" style="margin-top:26px">
+            <h2 data-i18n="report-heading">Report a Garbage Spot</h2>
+            <p class="muted" data-i18n="report-subtitle">Let your Gram Panchayat or our volunteers know where cleaning is needed. This form submits to an external service like Formspree or Netlify Forms.</p>
+
+            <div class="report" style="margin-top:12px">
+                <form id="reportForm" class="card" action="YOUR_FORMSPREE_ENDPOINT_HERE" method="POST" enctype="multipart/form-data">
+                    
+                    <label for="name" data-i18n="form-name-label">Your Name</label>
+                    <input id="name" name="Name" type="text" placeholder="e.g., Ramesh" required>
+
+                    <label for="phone" data-i18n="form-phone-label">Phone / WhatsApp</label>
+                    <input id="phone" name="Phone" type="text" placeholder="10-digit phone" required>
+
+                    <label for="location" data-i18n="form-location-label">Location (village / landmark)</label>
+                    <input id="location" name="Location" type="text" placeholder="Near temple / school" required>
+
+                    <label for="type" data-i18n="form-type-label">Type of Garbage</label>
+                    <select id="type" name="Type">
+                        <option data-i18n="type-mixed">Mixed litter</option>
+                        <option data-i18n="type-dry">Dry / Recyclable</option>
+                        <option data-i18n="type-wet">Wet / Organic</option>
+                        <option data-i18n="type-haz">Hazardous / Sharp</option>
+                    </select>
+
+                    <label data-i18n="form-voicenote-label">Voice Note (optional)</label>
+                    <button type="button" id="micButton" class="mic-btn" data-i18n="mic-start">🎙️ Record Voice Note</button>
+                    <span id="micStatus" style="font-size:14px; margin-left:10px;" class="muted" data-i18n="mic-status-ready">Ready to record.</span>
+                    <input type="hidden" name="Voice_Note_URL" id="voiceNoteURL">
+
+
+                    <label for="notes" data-i18n="form-notes-label">Notes (optional)</label>
+                    <textarea id="notes" name="Notes" rows="3" placeholder="Any extra information"></textarea>
+
+                    <label for="photo" data-i18n="form-photo-label">Photo (optional)</label>
+                    <input id="photo" name="Photo" type="file" accept="image/*">
+
+                    <div style="margin-top:12px;display:flex;gap:8px;align-items:center">
+                        <button class="btn" type="submit" data-i18n="form-submit-btn">Submit Report</button>
+                        <button type="reset" style="background:#f0f0f0;border-radius:10px;padding:8px 12px;border:none" data-i18n="form-reset-btn">Reset</button>
+                    </div>
+
+                    <small class="muted" style="display:block;margin-top:10px" data-i18n="form-note">Note: This form relies on an external service URL in the 'action' attribute. Ensure it is set up correctly.</small>
+                </form>
+
+                <div class="card">
+                    <div style="font-weight:700;margin-bottom:8px" data-i18n="preview-heading">Image Preview</div>
+                    <div class="preview" id="preview" data-i18n="preview-placeholder">No image selected</div>
+                    <div style="margin-top:10px; font-size:13px" class="muted" data-i18n="preview-note">After you choose an image, it will be shown above. The image file will be sent along with your report if your form service supports file uploads.</div>
+                </div>
+            </div>
+        </section>
+
+        <section style="margin-top:26px">
+            <h2 data-i18n="sustain-heading">How to Sustain the Effort</h2>
+            <div class="grid" style="margin-top:12px">
+                <div class="card">
+                    <h3 data-i18n="sustain1-title">Form a Local Committee</h3>
+                    <p class="muted" data-i18n="sustain1-desc">Ask village youth & gram panchayat to monitor weekly cleaning and collection.</p>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="sustain2-title">Compost for Farms</h3>
+                    <p class="muted" data-i18n="sustain2-desc">Teach households to build simple compost pits — turn kitchen waste into fertilizer.</p>
+                </div>
+                <div class="card">
+                    <h3 data-i18n="sustain3-title">Recycling Partnerships</h3>
+                    <p class="muted" data-i18n="sustain3-desc">Connect with nearby recyclers or a municipal collection service for dry waste.</p>
+                </div>
+            </div>
+        </section>
+        <section id="video" style="margin-top:40px;text-align:center;">
+      <h2 data-i18n="video-heading">Watch Our Awareness Video</h2>
+      <p class="muted" data-i18n="video-subtitle">See how Swachh Gaav volunteers spread cleanliness awareness in the village.</p>
+      <div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,0.08);margin-top:16px;">
+        <iframe 
+          src="https://www.youtube.com/embed/yukvSfTxrh8?start=113&autoplay=1&mute=1" 
+          title="Swachh Gaav Awareness Video"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          style="position:absolute;top:0;left:0;width:100%;height:100%;border-radius:12px;">
+        </iframe>
+      </div>
+    </section>
+
+        <footer id="contact">
+            <div>
+                <div style="font-weight:700" data-i18n="footer-project">Swachh Gaav — College Project</div>
+                <div class="muted" style="font-size:13px" data-i18n="footer-contact">Group of 8 volunteers • Contact: your.email@example.com</div>
+            </div>
+            <div style="text-align:right">
+                <div class="muted" style="font-size:13px" data-i18n="footer-credits">Made with ❤️ for a cleaner village</div>
+                <div style="margin-top:8px"><span class="pill" data-i18n="footer-share">Share: WhatsApp / Airdrop</span></div>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        
+        // --- MULTI-LANGUAGE (i18n) IMPLEMENTATION (Updated for Marathi) ---
+        const translations = {
+            'en': {
+                'site-title': 'Swachh Gaav — Awareness & Action',
+                'brand-name': 'Swachh Gaav',
+                'brand-slogan-small': 'Clean Village • Healthy Future',
+                'nav-guide': 'Guide',
+                'nav-report': 'Report',
+                'nav-cta': 'Join Us',
+                'hero-title': 'Clean Village, Healthy Village',
+                'hero-text': "We visited a village to spread awareness about proper waste segregation and cleaning. This site helps villagers report garbage spots, learn segregation and get the community involved.",
+                'report-btn': 'Report a Garbage Spot',
+                'stat-volunteers': '8 Volunteers',
+                'stat-drives': '1 Clean Drive',
+                'stat-posters': '50+ Posters',
+                'tip-segregation': 'Tip: Place two separate dustbins — <strong>Green</strong> for wet (compostable) waste and <strong>Blue</strong> for dry (recyclable) waste.',
+                'poster-title': 'Poster',
+                'poster-tip': 'Use green bin for wet waste • Blue for dry waste',
+                'poster-download-text': 'Download and print this poster for your notice board.',
+                'poster-download-btn': 'Download Poster',
+                'guide-heading': 'Waste Segregation Guide',
+                'guide-subtitle': 'Simple rules to follow at home and in public places.',
+                'wet-heading': 'Green Bin — Wet Waste',
+                'wet-desc': 'Kitchen scraps, vegetable peels, fruit waste, tea leaves, garden trimmings.',
+                'wet-li1': 'Collect in a compost bin or pit.',
+                'wet-li2': 'Use compost in gardens — natural fertilizer.',
+                'wet-li3': 'Do not mix plastics or glass.',
+                'dry-heading': 'Blue Bin — Dry Waste',
+                'dry-desc': 'Plastic, paper, cardboard, glass, metal cans.',
+                'dry-li1': 'Clean and dry before putting in bin.',
+                'dry-li2': 'Separate recyclables to be taken to collection centers.',
+                'dry-li3': 'Set a weekly collection routine if possible.',
+                'haz-heading': 'Hazardous / Special Waste',
+                'haz-desc': 'Batteries, chemicals, medicines, broken glass, syringes.',
+                'haz-li1': 'Do not throw in regular bins.',
+                'haz-li2': 'Store separately and hand over to proper collection centers/health centers.',
+                'report-heading': 'Report a Garbage Spot',
+                'report-subtitle': 'Let your Gram Panchayat or our volunteers know where cleaning is needed. This form submits to an external service like Formspree or Netlify Forms.',
+                'form-name-label': 'Your Name',
+                'form-phone-label': 'Phone / WhatsApp',
+                'form-location-label': 'Location (village / landmark)',
+                'form-type-label': 'Type of Garbage',
+                'type-mixed': 'Mixed litter',
+                'type-dry': 'Dry / Recyclable',
+                'type-wet': 'Wet / Organic',
+                'type-haz': 'Hazardous / Sharp',
+                'form-voicenote-label': 'Voice Note (optional)',
+                'mic-start': '🎙️ Record Voice Note',
+                'mic-stop': '🛑 Stop Recording (Max 15s)',
+                'mic-status-ready': 'Ready to record.',
+                'mic-status-recording': 'Recording... Click to stop.',
+                'mic-status-recorded': 'Recording saved. Submit the report.',
+                'form-notes-label': 'Notes (optional)',
+                'form-photo-label': 'Photo (optional)',
+                'form-submit-btn': 'Submit Report',
+                'form-reset-btn': 'Reset',
+                'form-note': "Note: This form relies on an external service URL in the 'action' attribute. Ensure it is set up correctly.",
+                'preview-heading': 'Image Preview',
+                'preview-placeholder': 'No image selected',
+                'preview-note': 'After you choose an image, it will be shown above. The image file will be sent along with your report if your form service supports file uploads.',
+                'sustain-heading': 'How to Sustain the Effort',
+                'sustain1-title': 'Form a Local Committee',
+                'sustain1-desc': 'Ask village youth & gram panchayat to monitor weekly cleaning and collection.',
+                'sustain2-title': 'Compost for Farms',
+                'sustain2-desc': 'Teach households to build simple compost pits — turn kitchen waste into fertilizer.',
+                'sustain3-title': 'Recycling Partnerships',
+                'sustain3-desc': 'Connect with nearby recyclers or a municipal collection service for dry waste.',
+                'footer-project': 'Swachh Gaav — College Project',
+                'footer-contact': 'Group of 8 volunteers • Contact: your.email@example.com',
+                'footer-credits': 'Made with ❤️ for a cleaner village',
+                'footer-share': 'Share: WhatsApp / Airdrop'
+            },
+            'mr': {
+                'site-title': 'स्वच्छ गाव — जागरूकता आणि कृती',
+                'brand-name': 'स्वच्छ गाव',
+                'brand-slogan-small': 'स्वच्छ गाव • निरोगी भविष्य',
+                'nav-guide': 'मार्गदर्शक',
+                'nav-report': 'रिपोर्ट करा',
+                'nav-cta': 'सामील व्हा',
+                'hero-title': 'स्वच्छ गाव, निरोगी गाव',
+                'hero-text': "आम्ही योग्य कचरा वर्गीकरण आणि स्वच्छतेबद्दल जनजागृती करण्यासाठी एका गावाला भेट दिली. ही साइट गावकऱ्यांनी कचरा ठिकाणांची तक्रार करण्यास, वर्गीकरण शिकण्यास आणि समुदायाला सहभागी करून घेण्यास मदत करते.",
+                'report-btn': 'कचरा ठिकाणाची तक्रार करा',
+                'stat-volunteers': '८ स्वयंसेवक',
+                'stat-drives': '१ स्वच्छता मोहीम',
+                'stat-posters': '५०+ पोस्टर्स',
+                'tip-segregation': 'टीप: दोन वेगळे कचरापेट्या ठेवा — ओल्या (कंपोस्ट) कचऱ्यासाठी <strong>हिरवी</strong> आणि कोरड्या (पुनर्वापर) कचऱ्यासाठी <strong>निळी</strong>.',
+                'poster-title': 'पोस्टर',
+                'poster-tip': 'ओल्या कचऱ्यासाठी हिरवा डबा • कोरड्या कचऱ्यासाठी निळा डबा',
+                'poster-download-text': 'हा पोस्टर डाउनलोड करा आणि तुमच्या सूचना फलकावर प्रिंट करा.',
+                'poster-download-btn': 'पोस्टर डाउनलोड करा',
+                'guide-heading': 'कचरा वर्गीकरण मार्गदर्शक',
+                'guide-subtitle': 'घरी आणि सार्वजनिक ठिकाणी पाळण्यासाठी सोपे नियम.',
+                'wet-heading': 'हिरवा डबा — ओला कचरा',
+                'wet-desc': 'स्वयंपाकघरातील स्क्रॅप्स, भाजीपाला, फळांचे अवशेष, चहापत्ती, बागेची छाटणी.',
+                'wet-li1': 'कंपोस्ट डब्यात किंवा खड्ड्यात जमा करा.',
+                'wet-li2': 'बागेत खत वापरा — नैसर्गिक खत.',
+                'wet-li3': 'प्लॅस्टिक किंवा काच मिसळू नका.',
+                'dry-heading': 'निळा डबा — कोरडा कचरा',
+                'dry-desc': 'प्लॅस्टिक, कागद, पुठ्ठा, काच, धातूचे डबे.',
+                'dry-li1': 'डब्यात टाकण्यापूर्वी स्वच्छ आणि कोरडे करा.',
+                'dry-li2': 'संकलन केंद्रांवर नेण्यासाठी पुनर्वापर करण्यायोग्य वस्तू वेगळ्या करा.',
+                'dry-li3': 'शक्य असल्यास साप्ताहिक संकलन दिनचर्या निश्चित करा.',
+                'haz-heading': 'धोकादायक / विशेष कचरा',
+                'haz-desc': 'बॅटरी, रसायने, औषधे, तुटलेली काच, सिरिंज.',
+                'haz-li1': 'नियमित डब्यात फेकू नका.',
+                'haz-li2': 'वेगळे साठवा आणि योग्य संग्रह केंद्रे/आरोग्य केंद्रांना द्या.',
+                'report-heading': 'कचरा ठिकाणाची तक्रार करा',
+                'report-subtitle': 'तुमच्या ग्रामपंचायत किंवा आमच्या स्वयंसेवकांना कुठे साफसफाई आवश्यक आहे ते कळवा. हा फॉर्म फॉर्मस्प्री किंवा नेटलिफाय फॉर्म्स सारख्या बाह्य सेवेवर सबमिट होतो.',
+                'form-name-label': 'तुमचे नाव',
+                'form-phone-label': 'फोन / व्हॉट्सॲप',
+                'form-location-label': 'ठिकाण (गाव / महत्त्वाचे ठिकाण)',
+                'form-type-label': 'कचऱ्याचा प्रकार',
+                'type-mixed': 'मिश्रित कचरा',
+                'type-dry': 'कोरडा / पुनर्वापर करण्यायोग्य',
+                'type-wet': 'ओला / सेंद्रिय',
+                'type-haz': 'धोकादायक / तीक्ष्ण',
+                'form-voicenote-label': 'व्हॉईस नोट (ऐच्छिक)',
+                'mic-start': '🎙️ व्हॉईस नोट रेकॉर्ड करा',
+                'mic-stop': '🛑 रेकॉर्डिंग थांबवा (जास्तीत जास्त १५ सेकंद)',
+                'mic-status-ready': 'रेकॉर्ड करण्यासाठी तयार.',
+                'mic-status-recording': 'रेकॉर्ड करत आहे... थांबवण्यासाठी क्लिक करा.',
+                'mic-status-recorded': 'रेकॉर्डिंग सेव्ह झाली. तक्रार सबमिट करा.',
+                'form-notes-label': 'टिप्पणी (ऐच्छिक)',
+                'form-photo-label': 'फोटो (ऐच्छिक)',
+                'form-submit-btn': 'तक्रार सबमिट करा',
+                'form-reset-btn': 'रीसेट करा',
+                'form-note': "टीप: हा फॉर्म 'अॅक्शन' ॲट्रिब्यूटमधील बाह्य सेवा URL वर अवलंबून आहे. ते योग्यरित्या सेट केले आहे याची खात्री करा.",
+                'preview-heading': 'प्रतिमा पूर्वावलोकन',
+                'preview-placeholder': 'कोणतीही प्रतिमा निवडलेली नाही',
+                'preview-note': 'तुम्ही प्रतिमा निवडल्यानंतर, ती वर दिसेल. तुमची फॉर्म सेवा फाइल अपलोडला समर्थन देत असल्यास, प्रतिमा फाइल तुमच्या अहवालासह पाठविली जाईल.',
+                'sustain-heading': 'प्रयत्नांना कसे टिकवून ठेवायचे',
+                'sustain1-title': 'स्थानिक समिती स्थापन करा',
+                'sustain1-desc': 'साप्ताहिक स्वच्छता आणि संकलनाची देखरेख करण्यासाठी गावातील तरुण आणि ग्रामपंचायतीला विचारा.',
+                'sustain2-title': 'शेतीसाठी कंपोस्ट',
+                'sustain2-desc': 'घरगुती कंपोस्ट खड्डे कसे तयार करायचे हे कुटुंबांना शिकवा — स्वयंपाकघरातील कचऱ्याचे खतात रूपांतर करा.',
+                'sustain3-title': 'पुनर्वापर भागीदारी',
+                'sustain3-desc': 'कोरड्या कचऱ्यासाठी जवळपासच्या पुनर्चक्रण करणाऱ्या किंवा नगरपालिका संकलन सेवेशी संपर्क साधा.',
+                'footer-project': 'स्वच्छ गाव — कॉलेज प्रकल्प',
+                'footer-contact': '८ स्वयंसेवकांचा समूह • संपर्क: your.email@example.com',
+                'footer-credits': 'स्वच्छ गावासाठी ❤️ सह तयार केले',
+                'footer-share': 'सामायिक करा: व्हॉट्सॲप / एअरड्रॉप'
+            }
+        };
+
+        function setLanguage(lang) {
+            document.title = translations[lang]['site-title'];
+            const elements = document.querySelectorAll('[data-i18n]');
+            elements.forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[lang] && translations[lang][key]) {
+                    el.innerHTML = translations[lang][key]; 
+                }
+            });
+
+            // Update placeholder for English/Marathi input fields (manual update)
+            const currentLang = lang;
+            document.getElementById('name').placeholder = currentLang === 'mr' ? 'उदा. रमेश' : 'e.g., Ramesh';
+            document.getElementById('phone').placeholder = currentLang === 'mr' ? '१०-अंकी फोन' : '10-digit phone';
+            document.getElementById('location').placeholder = currentLang === 'mr' ? 'मंदिराजवळ / शाळेजवळ' : 'Near temple / school';
+            document.getElementById('notes').placeholder = currentLang === 'mr' ? 'कोणतीही अतिरिक्त माहिती' : 'Any extra information';
+        }
+
+        // Initialize language and setup switcher
+        document.addEventListener('DOMContentLoaded', () => {
+            const langSwitcher = document.getElementById('lang-switcher');
+            
+            // Set default language to English
+            setLanguage('en'); 
+
+            langSwitcher.addEventListener('change', (e) => {
+                setLanguage(e.target.value);
+            });
+        });
+
+
+        // --- VOICE RECORDING IMPLEMENTATION ---
+        let recorder;
+        let audioChunks = [];
+        let mediaRecorder;
+        const micButton = document.getElementById('micButton');
+        const micStatus = document.getElementById('micStatus');
+        const voiceNoteURLInput = document.getElementById('voiceNoteURL');
+        const MAX_RECORD_TIME_MS = 15000; // 15 seconds
+
+        micButton.addEventListener('click', async () => {
+            if (mediaRecorder && mediaRecorder.state === "recording") {
+                // STOP recording
+                mediaRecorder.stop();
+                micButton.innerHTML = translations[langSwitcher.value]['mic-start'];
+                micButton.classList.remove('recording');
+                micStatus.textContent = translations[langSwitcher.value]['mic-status-recorded'];
+            } else {
+                // START recording
+                try {
+                    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                    mediaRecorder = new MediaRecorder(stream);
+                    audioChunks = [];
+
+                    mediaRecorder.ondataavailable = event => {
+                        audioChunks.push(event.data);
+                    };
+
+                    mediaRecorder.onstop = () => {
+                        const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                        // Convert Blob to Data URL or attach to form (for Formspree, Data URL is simpler)
+                        const reader = new FileReader();
+                        reader.onloadend = () => {
+                            // Set the Data URL in a hidden field. 
+                            // WARNING: Data URLs can be very large and may exceed form service limits.
+                            voiceNoteURLInput.value = reader.result; 
+                            stream.getTracks().forEach(track => track.stop()); // Stop mic access
+                        };
+                        reader.readAsDataURL(audioBlob);
+                    };
+
+                    mediaRecorder.start();
+                    micButton.innerHTML = translations[langSwitcher.value]['mic-stop'];
+                    micButton.classList.add('recording');
+                    micStatus.textContent = translations[langSwitcher.value]['mic-status-recording'];
+
+                    // Automatically stop after MAX_RECORD_TIME_MS
+                    setTimeout(() => {
+                        if (mediaRecorder.state === "recording") {
+                            mediaRecorder.stop();
+                            micButton.innerHTML = translations[langSwitcher.value]['mic-start'];
+                            micButton.classList.remove('recording');
+                            micStatus.textContent = translations[langSwitcher.value]['mic-status-recorded'];
+                        }
+                    }, MAX_RECORD_TIME_MS);
+
+
+                } catch (err) {
+                    alert('Error accessing microphone: ' + err.message);
+                    micStatus.textContent = "Mic access failed.";
+                }
+            }
+        });
+
+
+        // --- PHOTO PREVIEW (Original) ---
+        const photoEl = document.getElementById('photo');
+        const preview = document.getElementById('preview');
+
+        photoEl.addEventListener('change', e => {
+            const file = e.target.files[0];
+            if(!file) { preview.textContent = translations[langSwitcher.value]['preview-placeholder']; return }
+            const reader = new FileReader();
+            reader.onload = function(ev){
+                preview.innerHTML = '';
+                const img = document.createElement('img'); img.src = ev.target.result; preview.appendChild(img);
+            }
+            reader.readAsDataURL(file);
+        });
+
+        // --- POSTER DOWNLOAD (Original) ---
+        function downloadPoster(){
+            const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='1600'>
+                <rect width='100%' height='100%' fill='%23f7fff1' />
+                <text x='50%' y='16%' dominant-baseline='middle' text-anchor='middle' font-size='70' fill='%23237a3a' font-family='Arial'>स्वच्छ गाव, निरोगी गाव</text>
+                <text x='50%' y='26%' dominant-baseline='middle' text-anchor='middle' font-size='34' fill='%236b6b6b' font-family='Arial'>Clean Village • Healthy Future</text>
+                <g transform='translate(120,360)'>
+                    <rect width='960' height='760' rx='20' fill='%23ffffff' stroke='%23e6efe6' />
+                    <text x='50%' y='20%' dominant-baseline='middle' text-anchor='middle' font-size='30' fill='%23323' font-family='Arial'>Use two dustbins — Green for Wet Waste, Blue for Dry Waste</text>
+                    <text x='10%' y='55%' font-size='26' fill='%23555' font-family='Arial'>Wet waste → Compost → Organic Fertilizer</text>
+                    <text x='10%' y='66%' font-size='26' fill='%23555' font-family='Arial'>Dry waste → Recycle → Save Environment</text>
+                    <text x='10%' y='77%' font-size='26' fill='%23555' font-family='Arial'>Don't throw garbage in open areas</text>
+                </g>
+            </svg>`;
+
+            const blob = new Blob([svg], {type: 'image/svg+xml'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = 'Swachh_Gaav_Poster.svg';
+            document.body.appendChild(a); a.click(); a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        // --- FORM RESET FUNCTION (Updated to clear voice note) ---
+        document.getElementById('reportForm').addEventListener('reset', () => {
+            const lang = document.getElementById('lang-switcher').value;
+            preview.innerHTML = translations[lang]['preview-placeholder'];
+            voiceNoteURLInput.value = ''; // Clear voice note data
+            micButton.innerHTML = translations[lang]['mic-start'];
+            micButton.classList.remove('recording');
+            micStatus.textContent = translations[lang]['mic-status-ready'];
+            // Stop mic access if it was recording
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
+            }
+        });
+    </script>
+</body>
+</html>
